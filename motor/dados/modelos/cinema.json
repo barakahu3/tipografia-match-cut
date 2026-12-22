@@ -1,0 +1,89 @@
+{
+ "modo": "cinema",
+ "perfil": "neutro",
+ "carta": "cartas/<<carta>>.png",
+ "recorte": "<<recorte>>",
+ "camada": "<<camada>>",
+ "cor": {
+  "ouro": [
+   "#fff6cf",
+   "#ffcb3d",
+   "#ff8412"
+  ],
+  "a": "#4d86ff",
+  "b": "#e23bff",
+  "ceu": "#5a2bd0"
+ },
+ "capa": {
+  "sobre": "<<ESTA CARTA VALE>>",
+  "valor": "<<US$ 1,4 MI>>",
+  "selo": ""
+ },
+ "cenas": [
+  {
+   "tipo": "gancho",
+   "dur": 60,
+   "sobre": "ALGUÉM PAGOU US$",
+   "texto": "<<1.410.000>>"
+  },
+  {
+   "tipo": "estojo",
+   "dur": 60,
+   "video": "clipes/<<giro>>.mp4",
+   "de": 12,
+   "sobre": "POR UMA CARTA DE",
+   "texto": "<<2002>>",
+   "nota": "NOTA 10"
+  },
+  {
+   "tipo": "quantos",
+   "dur": 75,
+   "n": 12,
+   "sobre": "SÓ EXISTEM",
+   "texto": "COM NOTA 10"
+  },
+  {
+   "tipo": "subida",
+   "dur": 105,
+   "a": {
+    "titulo": "SEM NOTA",
+    "valor": "<<UNS US$ 2 MIL>>",
+    "n": 2000
+   },
+   "b": {
+    "titulo": "COM NOTA 10",
+    "valor": "",
+    "n": 1410000
+   },
+   "vezes": "<<UMAS 700 VEZES MAIS>>"
+  },
+  {
+   "tipo": "olhos",
+   "dur": 90,
+   "video": "clipes/<<olhos>>.mp4",
+   "sobre": "A DIFERENÇA?",
+   "virada": "UMA NOTA."
+  },
+  {
+   "tipo": "escolha",
+   "dur": 75,
+   "texto": "SE FOSSE SUA?",
+   "opcoes": [
+    "GUARDA",
+    "VENDE"
+   ],
+   "pede": "COMENTA A SUA"
+  },
+  {
+   "tipo": "marca",
+   "dur": 45,
+   "texto": "<<SEGUE O PERFIL>>"
+  }
+ ],
+ "post": {
+  "legenda": "<<fato + contexto>>",
+  "pergunta": "<<pergunta>>",
+  "hashtags": "",
+  "creditos": "<<Fonte. Pokémon © Nintendo / Creatures / GAME FREAK.>>"
+ }
+}

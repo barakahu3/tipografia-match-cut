@@ -1,0 +1,7 @@
+node_modules/
+motor/out/
+motor/videos/
+motor/public/videos/
+motor/public/cartas/
+motor/public/marca/
+__pycache__/

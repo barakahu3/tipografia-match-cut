@@ -1,0 +1,323 @@
+{
+ "perfil": "neutro",
+ "bpm": 120,
+ "formato": "cheio",
+ "post": {
+  "capa": "<<até 6 palavras>>",
+  "capaImg": "objetos/carta.jpg",
+  "legenda": "<<fato + contexto>>",
+  "pergunta": "<<pergunta do vídeo>>",
+  "creditos": "<<fonte do valor e data>>"
+ },
+ "cenas": [
+  {
+   "tipo": "objetos",
+   "linhas": [
+    {
+     "t": "<<valor: 2,4 milhões>>",
+     "tam": "g"
+    },
+    {
+     "t": "<<de dólares>>",
+     "e": "italico"
+    }
+   ],
+   "passos": [
+    {
+     "img": "objetos/caixa.jpg",
+     "q": 9
+    },
+    {
+     "img": "objetos/pacote.jpg",
+     "q": 9
+    },
+    {
+     "img": "objetos/livro.jpg",
+     "q": 9
+    },
+    {
+     "img": "objetos/fichario.jpg",
+     "q": 9
+    },
+    {
+     "img": "objetos/carta.jpg",
+     "q": 9
+    }
+   ]
+  },
+  {
+   "tipo": "objetos",
+   "ancora": "circulo",
+   "anel": true,
+   "linhas": [
+    {
+     "t": "por uma",
+     "e": "italico"
+    }
+   ],
+   "passos": [
+    {
+     "img": "objetos/tazo.jpg",
+     "q": 5
+    },
+    {
+     "img": "objetos/moeda.jpg",
+     "q": 5
+    },
+    {
+     "img": "objetos/vinil.jpg",
+     "q": 5
+    }
+   ]
+  },
+  {
+   "tipo": "rajada",
+   "palavra": "carta.",
+   "passos": [
+    {
+     "fundo": "papel",
+     "estilo": "tinta",
+     "q": 3
+    },
+    {
+     "fundo": "gesso",
+     "estilo": "entalhe",
+     "q": 3
+    },
+    {
+     "fundo": "sol",
+     "estilo": "mao",
+     "q": 3
+    },
+    {
+     "fundo": "tecido",
+     "estilo": "carimbo",
+     "q": 3
+    },
+    {
+     "fundo": "pergaminho",
+     "estilo": "serifada",
+     "q": 3
+    },
+    {
+     "fundo": "pedra",
+     "estilo": "entalhe",
+     "q": 3
+    },
+    {
+     "fundo": "concreto",
+     "estilo": "relevo",
+     "q": 3
+    },
+    {
+     "fundo": "madeira",
+     "estilo": "queimado",
+     "q": 3
+    },
+    {
+     "fundo": "madeira",
+     "estilo": "branco",
+     "q": 3
+    },
+    {
+     "fundo": "lousa",
+     "estilo": "giz",
+     "q": 3
+    },
+    {
+     "fundo": "noite",
+     "estilo": "branco",
+     "q": 3
+    },
+    {
+     "fundo": "led",
+     "estilo": "led",
+     "q": 3
+    },
+    {
+     "fundo": "noite",
+     "estilo": "bolha",
+     "q": 3
+    },
+    {
+     "fundo": "concreto",
+     "estilo": "tinta",
+     "q": 3
+    },
+    {
+     "fundo": "papel",
+     "estilo": "maquina",
+     "q": 3
+    }
+   ]
+  },
+  {
+   "tipo": "limpo",
+   "fundo": "gesso",
+   "dur": 45,
+   "risco": 6,
+   "linhas": [
+    {
+     "t": "<<valor: 2,4 milhões>>"
+    },
+    {
+     "t": "por uma",
+     "e": "italico"
+    },
+    {
+     "t": "carta.",
+     "e": "mao",
+     "tam": "g"
+    }
+   ]
+  },
+  {
+   "tipo": "objetos",
+   "linhas": [
+    {
+     "t": "figurinhas."
+    }
+   ],
+   "passos": [
+    {
+     "img": "objetos/envelope.jpg",
+     "q": 8
+    },
+    {
+     "img": "objetos/pilha.jpg",
+     "q": 7
+    }
+   ]
+  },
+  {
+   "tipo": "objetos",
+   "linhas": [
+    {
+     "t": "álbuns."
+    }
+   ],
+   "passos": [
+    {
+     "img": "objetos/livro.jpg",
+     "q": 8
+    },
+    {
+     "img": "objetos/fichario.jpg",
+     "q": 7
+    }
+   ]
+  },
+  {
+   "tipo": "objetos",
+   "linhas": [
+    {
+     "t": "jogos."
+    }
+   ],
+   "passos": [
+    {
+     "img": "objetos/tv.jpg",
+     "q": 8
+    },
+    {
+     "img": "objetos/portatil.jpg",
+     "q": 7
+    }
+   ]
+  },
+  {
+   "tipo": "objetos",
+   "linhas": [
+    {
+     "t": "cartas.",
+     "e": "italico"
+    }
+   ],
+   "passos": [
+    {
+     "img": "objetos/caixa.jpg",
+     "q": 8
+    },
+    {
+     "img": "objetos/pacote.jpg",
+     "q": 7
+    },
+    {
+     "img": "objetos/carta.jpg",
+     "q": 15
+    }
+   ]
+  },
+  {
+   "tipo": "mosaico",
+   "dur": 60,
+   "linhas": [
+    {
+     "t": "hoje dá"
+    },
+    {
+     "t": "pra ter",
+     "em": 8
+    },
+    {
+     "t": "milhares.",
+     "e": "italico",
+     "tam": "g",
+     "em": 15
+    }
+   ]
+  },
+  {
+   "tipo": "limpo",
+   "dur": 75,
+   "silencio": true,
+   "linhas": [
+    {
+     "t": "mas tem uma",
+     "em": 15
+    },
+    {
+     "t": "que você não vende.",
+     "e": "italico",
+     "em": 30
+    }
+   ]
+  },
+  {
+   "tipo": "objetos",
+   "risco": 21,
+   "linhas": [
+    {
+     "t": "qual é"
+    },
+    {
+     "t": "a sua?",
+     "e": "serifada",
+     "tam": "g",
+     "em": 15
+    }
+   ],
+   "passos": [
+    {
+     "img": "objetos/carta.jpg",
+     "q": 15
+    },
+    {
+     "img": "objetos/pilha.jpg",
+     "q": 45
+    }
+   ]
+  },
+  {
+   "tipo": "final",
+   "dur": 90,
+   "seguir": 36,
+   "linhas": [
+    {
+     "t": "<<o que comentar>>",
+     "em": 12
+    }
+   ]
+  }
+ ]
+}

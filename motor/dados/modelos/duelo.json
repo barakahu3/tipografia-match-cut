@@ -1,0 +1,171 @@
+{
+ "perfil": "neutro",
+ "tema": "noite",
+ "bpm": 120,
+ "formato": "cheio",
+ "post": {
+  "capa": "<<até 6 palavras>>",
+  "capaImg": "objetos/carta.jpg",
+  "legenda": "<<fato + contexto>>",
+  "pergunta": "<<pergunta do vídeo>>",
+  "creditos": "Pokémon © Nintendo / Creatures / GAME FREAK. Cartas © The Pokémon Company. Imagens usadas para comentário e análise."
+ },
+ "cenas": [
+  {
+   "tipo": "cinetica",
+   "passos": [
+    {
+     "t": "<<número\\ne coisa.>>",
+     "q": 15
+    },
+    {
+     "t": "<<1>>",
+     "q": 10,
+     "fundoCor": "acento"
+    },
+    {
+     "t": "<<lugar\\nno>>",
+     "q": 15
+    },
+    {
+     "t": "<<fichário.>>",
+     "e": "serifada",
+     "q": 20,
+     "fundoCor": "tinta"
+    }
+   ]
+  },
+  {
+   "tipo": "pilha",
+   "entra": "empurra",
+   "fundo": "madeira",
+   "linhas": [
+    {
+     "t": "<<de onde são>>",
+     "e": "italico",
+     "em": 8
+    }
+   ],
+   "passos": [
+    {
+     "carta": "<<cartas/a.png>>",
+     "q": 8
+    },
+    {
+     "carta": "<<cartas/b.png>>",
+     "q": 7
+    },
+    {
+     "carta": "<<cartas/c.png>>",
+     "q": 8
+    },
+    {
+     "carta": "<<cartas/a.png>>",
+     "q": 7
+    },
+    {
+     "carta": "<<cartas/b.png>>",
+     "q": 8
+    },
+    {
+     "carta": "<<cartas/c.png>>",
+     "q": 22
+    }
+   ]
+  },
+  {
+   "tipo": "esteira",
+   "entra": "empurra",
+   "fundo": "tecido",
+   "linhas": [
+    {
+     "t": "as finalistas"
+    }
+   ],
+   "passos": [
+    {
+     "carta": "<<cartas/a.png>>",
+     "rotulo": "<<nome · número>>",
+     "q": 30
+    },
+    {
+     "carta": "<<cartas/b.png>>",
+     "rotulo": "<<nome · número>>",
+     "q": 30
+    },
+    {
+     "carta": "<<cartas/c.png>>",
+     "rotulo": "<<nome · número>>",
+     "q": 30
+    }
+   ]
+  },
+  {
+   "tipo": "dividida",
+   "dur": 60,
+   "meio": "ou",
+   "a": {
+    "carta": "<<cartas/a.png>>",
+    "nome": "<<lado a>>",
+    "rotulo": "<<nome>>",
+    "cor": "#c8452e"
+   },
+   "b": {
+    "carta": "<<cartas/b.png>>",
+    "nome": "<<lado b>>",
+    "rotulo": "<<nome>>",
+    "cor": "#2c6fb0"
+   }
+  },
+  {
+   "tipo": "mergulho",
+   "entra": "zoom",
+   "dur": 60,
+   "fundo": "pedra",
+   "carta": "<<cartas/c.png>>",
+   "foco": [
+    0.5,
+    0.42
+   ],
+   "vezes": 2.6,
+   "linhas": [
+    {
+     "t": "<<a terceira opção?>>",
+     "e": "italico"
+    }
+   ]
+  },
+  {
+   "tipo": "objetos",
+   "camera": "soco",
+   "linhas": [
+    {
+     "t": "qual"
+    },
+    {
+     "t": "fica?",
+     "e": "serifada",
+     "tam": "g"
+    }
+   ],
+   "passos": [
+    {
+     "img": "objetos/fichario.jpg",
+     "q": 45
+    }
+   ]
+  },
+  {
+   "tipo": "final",
+   "entra": "iris",
+   "dur": 90,
+   "seguir": 36,
+   "linhas": [
+    {
+     "t": "<<a, b ou c?>>",
+     "em": 12
+    }
+   ]
+  }
+ ]
+}
