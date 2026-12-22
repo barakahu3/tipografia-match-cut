@@ -24,21 +24,66 @@ python -I scripts/testar_editar.py
 - Avisos automáticos de roteiro e medição do vídeo pronto (texto parado, clarões, silêncio, volume).
 - Entrega em `postar/`: vídeo, capa, legenda e, se quiser, story.
 
-## Requisitos
-Node 20.19+, Python 3.10+ com `numpy` e `Pillow`, e `ffmpeg` no PATH. Blender só para criar objetos novos. As fontes são as do Windows (Arial, Georgia, Segoe Print, Consolas); em outro sistema, troque em `motor/src/Filme.tsx`.
-
 ## Instalação
-Copie esta pasta para `.claude/skills/tipografia-match-cut/` do seu projeto e rode:
+
+### Pelo Claude Code (mais fácil)
+Só o [Claude Code](https://claude.com/claude-code) precisa estar instalado antes. Abra e cole:
+
+> Instala a skill https://github.com/barakahu3/tipografia-match-cut em ~/.claude/skills/tipografia-match-cut. Confere se tenho Git, Node 20.19+, Python 3.10+ e FFmpeg, e instala o que faltar, me pedindo OK antes. Depois instala as dependências da pasta motor e o faster-whisper, e roda o vídeo de exemplo. Se eu precisar reiniciar o Claude Code, me avisa.
+
+O sistema pode abrir uma janela pedindo permissão: quem confirma é você. Depois de instalar Node, Python ou FFmpeg, talvez seja preciso fechar e abrir o Claude Code.
+
+### Manual
+1. Instale as ferramentas. No Windows, pelo PowerShell:
+
+```powershell
+winget install Git.Git
+winget install OpenJS.NodeJS.LTS
+winget install Python.Python.3.12
+winget install Gyan.FFmpeg
+```
+
+No Mac, com Homebrew: `brew install git node python ffmpeg`.
+
+2. Abra um terminal novo e baixe a skill:
 
 ```
-cd motor
+git clone https://github.com/barakahu3/tipografia-match-cut ~/.claude/skills/tipografia-match-cut
+cd ~/.claude/skills/tipografia-match-cut/motor
 npm install
-pip install numpy pillow
+pip install numpy pillow faster-whisper
+```
+
+3. Teste com o exemplo:
+
+```
 python -I scripts/gerar.py exemplo-colecao --quadros
 python -I scripts/gerar.py exemplo-colecao --story
 ```
 
-Os quadros de teste saem em `motor/out/`, e a entrega em `motor/videos/<nome>/postar/`. Instruções completas em [SKILL.md](SKILL.md).
+Se `python` ou `pip` não existir no Mac ou no Linux, use `python3` e `pip3`. Os quadros de teste saem em `motor/out/`, e a entrega em `motor/videos/<nome>/postar/`.
+
+Para usar em um projeto só, troque `~/.claude/skills/` por `.claude/skills/` dentro dele. Para atualizar, rode `git pull` na pasta da skill.
+
+## Como usar
+Abra uma conversa nova no Claude Code e peça normalmente. A skill entra sozinha:
+
+- "Faz um reel de 30 segundos sobre café coado"
+- "Tira as pausas desse vídeo e põe legenda"
+- "Exporta isso para o TikTok"
+
+Para conhecer melhor, pergunte: "o que a skill tipografia-match-cut faz?". As instruções completas estão em [SKILL.md](SKILL.md).
+
+## Requisitos
+| Ferramenta | Para quê | Sem ela |
+|---|---|---|
+| Node 20.19+ | Vídeo do zero (Remotion) | Só edita vídeo gravado |
+| Python 3.10+, `numpy`, `Pillow` | Todos os scripts | Os scripts não rodam |
+| FFmpeg no PATH | Montar e exportar | Entrega roteiro, plano e comandos, sem o vídeo |
+| `faster-whisper` | Legenda automática e narração | Pede o texto ou o SRT pronto |
+| Blender (opcional) | Criar objetos 3D novos | Usa os objetos que já vêm |
+
+O `faster-whisper` baixa o modelo de voz na primeira transcrição. As fontes da tipografia são as do Windows (Arial, Georgia, Segoe Print, Consolas); em outro sistema, troque em `motor/src/Filme.tsx`.
 
 ## Avisos
 - Cartas e logos não acompanham o projeto. Ponha as suas em `motor/public/cartas/` e `motor/public/marca/`, e use só o que você tem direito de usar.
