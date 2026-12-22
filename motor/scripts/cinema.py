@@ -1,6 +1,7 @@
 """Acabamento "cinema" (padrão para vídeos novos). Uso, na pasta do motor:
   python -I scripts/cinema.py <slug> --quadros capa 0 24 90     tira quadros em tamanho real (out/q_<slug>)
   python -I scripts/cinema.py <slug>                            vídeo + capa + legenda + story em videos/<slug>/postar
+  python -I scripts/cinema.py <slug> --so-video --refazer 1,6   renderiza só essas cenas (a partir de 0) e troca no vídeo
 O roteiro é dados/<slug>.json com "modo":"cinema". Nada é enviado nem postado."""
 import copy, difflib, json, re, shutil, subprocess, sys, unicodedata, wave
 from pathlib import Path
@@ -14,7 +15,8 @@ def rodar(cmd):
     return r
 def planejar(slug, p):
     pf = json.loads((RAIZ / "dados/perfis.json").read_text(encoding="utf-8"))[p.get("perfil", "neutro")]; p["slug"], p["logo"], p["_perfil"], t = slug, pf["logo"], pf, 0
-    falta = [a for a in [p["carta"]] + [f"recortes/{p['recorte']}_{x}.png" for x in ("cor", "sombra", "olhos")] + [f"camadas/{p['camada']}_{x}" for x in ("estojo-22.png", "estojo0.png", "fundo0.jpg")] + [c["video"] for c in p["cenas"] if c.get("video")] + [x["img"] for c in p["cenas"] for x in c.get("fases", []) if x["img"] != "heroi"] if not (PUB / a).exists()]
+    arq = [f"camadas/{p['camada']}_fundo0.jpg"] + ([p["carta"]] + [f"recortes/{p['recorte']}_{x}.png" for x in ("cor", "sombra", "olhos")] + [f"camadas/{p['camada']}_{x}" for x in ("estojo-22.png", "estojo0.png")] if p.get("recorte") else [])
+    falta = [a for a in arq + [c[k] for c in p["cenas"] for k in ("img", "audio") if c.get(k)] + [a for c in p["cenas"] for a in c.get("cartas", [])] + [v for k, v in p.get("personagem", {}).items() if k in ("arte", "antes", "depois")] + p.get("personagem", {}).get("anteriores", []) + [c["video"] for c in p["cenas"] if c.get("video")] + [x["img"] for c in p["cenas"] for x in c.get("fases", []) if x["img"] != "heroi"] if not (PUB / a).exists()]
     if falta: sys.exit("faltam em public/: " + ", ".join(falta) + " (veja recorte.py e estojo.py)")
     for i, c in enumerate(p["cenas"]):
         if c["tipo"] not in MIN: sys.exit(f"cena {i}: tipo '{c['tipo']}' não existe; use {', '.join(MIN)}")
@@ -36,7 +38,7 @@ def ler_voz(arq, sr): return np.frombuffer(subprocess.run(["ffmpeg", "-nostdin",
 def casar(p):
     """com `voz`, a narração manda no tempo: cada cena começa na sua 1ª palavra e "@" no bloco marca a virada da cena"""
     if not p.get("voz"): return p
-    norma = lambda w: {"5": "cinco", "100": "cem"}.get(x := re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFD", w.lower()).encode("ascii", "ignore").decode()), x)
+    norma = lambda w: {"1": "um", "2": "dois", "3": "tres", "5": "cinco", "100": "cem"}.get(x := re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFD", w.lower()).encode("ascii", "ignore").decode()), x)
     O = [w for w in ouvir(PUB / p["voz"]) if norma(w[0])]; R = [(i, k, w) for i, c in enumerate(p["cenas"]) for k, b in enumerate(c.get("fala", "").split("|")) for w in b.split() if norma(w)]
     T = [None] * len(R); m = difflib.SequenceMatcher(None, [norma(w) for *_, w in R], [norma(w[0]) for w in O], autojunk=False)
     for a, b, n in m.get_matching_blocks():
@@ -57,6 +59,7 @@ def casar(p):
             if "@" in t[:2]: vira.append(q)
             t = t.replace("@", ""); prox = ini[i].get(k + 1, [z])[0]; tx = t.strip("*").strip()
             if not t.startswith("~"): L.append({"t": tx, "ini": q, "fim": round((min(prox, ini[i][k][1] + .4) - a) * FPS), "forte": t.startswith("*")})
+        c["viras"] = vira
         if len(vira) == 2: c["marcos"] = vira
         elif vira: c["vira"] = vira[0]
         c["_leg"] = L
@@ -140,6 +143,8 @@ def som(p):
         V = ler_voz(PUB / p["voz"], SR); V = V / np.sqrt((V[np.abs(V) > .02] ** 2).mean()) * .16; v = np.zeros(N)
         for c in p["cenas"]:
             if "_v" in c: a, z = (int(k * SR) for k in c["_v"]); y = V[a:z].copy(); k = min(240, len(y) // 2); y[:k] *= np.linspace(0, 1, k); y[-k:] *= np.linspace(1, 0, k); j = int(c["inicio"] / FPS * SR); y = y[:N - j]; v[j:j + len(y)] += y
+        for c in p["cenas"]:  # áudio pronto da cena (vinheta cantada): toca no volume da voz
+            if c.get("audio"): y = ler_voz(PUB / c["audio"], SR); y = y / np.sqrt((y[np.abs(y) > .02] ** 2).mean()) * .15; j = int(c["inicio"] / FPS * SR); y = y[:min(N - j, int(c["dur"] / FPS * SR))]; v[j:j + len(y)] += y
         b = SR // 50; env = np.array([np.sqrt((v[i:i + b] ** 2).mean()) for i in range(0, N, b)]) > .012; g, q = np.zeros(len(env)), 0.0
         for i, on in enumerate(env): q += ((1 if on or env[i:i + 4].any() else 0) - q) * (.6 if on else .09); g[i] = q  # sobe rápido, volta em ~0,4 s
         ganho = 10 ** (-12 * np.interp(np.arange(N), np.arange(len(g)) * b, g) / 20); x = x * .55 * ganho[:, None] + v[:, None]; x /= max(1, np.abs(x).max() * 1.05)
@@ -166,9 +171,24 @@ def main():
     if "--quadros" in sys.argv: rodar(["node", "scripts/quadros_cinema.mjs", slug, *sys.argv[sys.argv.index("--quadros") + 1:]]); return
     if "--som" in sys.argv: print("som: %.1f LUFS, pico %.1f" % medir(PUB / p["som"])); return
     out = RAIZ / "videos" / slug / "postar"; out.mkdir(parents=True, exist_ok=True); npx = shutil.which("npx.cmd") or "npx"
-    def render(sl, props, pl, saida): b = RAIZ / "out" / f"{sl}_bruto.mp4"; rodar([npx, "remotion", "render", "Cinema", str(b), f"--props={props}", "--concurrency=3", "--muted", "--crf=16", "--log=error"]); finalizar(b, PUB / pl["som"], saida)
+    refaz = [int(x) for x in sys.argv[sys.argv.index("--refazer") + 1].split(",")] if "--refazer" in sys.argv else []
+    def render(sl, props, pl, saida):
+        b = RAIZ / "out" / f"{sl}_bruto.mp4"; cmd = lambda arq, *x: rodar([npx, "remotion", "render", "Cinema", str(arq), f"--props={props}", "--concurrency=3", "--muted", "--crf=16", "--log=error", *x])
+        if refaz and sl == slug and b.exists():  # troca só as cenas pedidas dentro do bruto anterior (as durações têm de ser as mesmas)
+            n = int(rodar(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=nb_frames", "-of", "csv=p=0", str(b)]).stdout.strip().strip(","))
+            if n != pl["total"]: sys.exit(f"o bruto tem {n} quadros e o plano {pl['total']}: renderize inteiro")
+            ent, filtro, nomes, q = ["-i", str(b)], [], [], 0
+            for k, i in enumerate(sorted(refaz)):
+                c = pl["cenas"][i]; a, z = c["inicio"], c["inicio"] + c["dur"]; parte = b.with_name(f"{sl}_cena{i}.mp4"); cmd(parte, f"--frames={a}-{z - 1}"); ent += ["-i", str(parte)]
+                if a > q: filtro.append(f"[0:v]trim=start_frame={q}:end_frame={a},setpts=PTS-STARTPTS[v{k}a]"); nomes.append(f"[v{k}a]")
+                filtro.append(f"[{k + 1}:v]setpts=PTS-STARTPTS[v{k}b]"); nomes.append(f"[v{k}b]"); q = z
+            if q < n: filtro.append(f"[0:v]trim=start_frame={q},setpts=PTS-STARTPTS[fim]"); nomes.append("[fim]")
+            novo = b.with_name(f"{sl}_novo.mp4"); rodar(["ffmpeg", "-nostdin", "-v", "error", "-y", *ent, "-filter_complex", ";".join(filtro) + f";{''.join(nomes)}concat=n={len(nomes)}:v=1:a=0,fps=30[v]", "-map", "[v]", "-c:v", "libx264", "-crf", "14", "-preset", "fast", "-pix_fmt", "yuv420p", str(novo)]); novo.replace(b)
+        else: cmd(b)
+        finalizar(b, PUB / pl["som"], saida)
     if "--so-story" not in sys.argv:
-        rodar([npx, "remotion", "still", "CapaCinema", str(out / "CAPA.jpg"), f"--props={props}", "--image-format=jpeg", "--jpeg-quality=94", "--log=error"])
+        if p["capa"].get("arquivo"): shutil.copyfile(RAIZ / p["capa"]["arquivo"], out / "CAPA.jpg")  # série com capa própria
+        else: rodar([npx, "remotion", "still", "CapaCinema", str(out / "CAPA.jpg"), f"--props={props}", "--image-format=jpeg", "--jpeg-quality=94", "--log=error"])
         po, pf = p["post"], p["_perfil"]; (out / "LEGENDA.txt").write_text("\n\n".join(x for x in (po.get("legenda"), po.get("pergunta"), pf["seguir"], po.get("hashtags") or pf["hashtags"], po.get("creditos")) if x) + "\n", encoding="utf-8")
         if po.get("titulos"): (out / "TITULOS.txt").write_text("\n".join(po["titulos"]) + "\n", encoding="utf-8")
         else: print("AVISO: faltam os 3 títulos em post.titulos")
@@ -176,7 +196,7 @@ def main():
     if "--so-video" not in sys.argv:  # story: começo do vídeo até 7 s + convite
         s = copy.deepcopy(base); t, cs = 0, []
         for c in s["cenas"]:
-            if t + c["dur"] <= s.get("storyAte", 210) and c["tipo"] not in ("olhos", "escolha", "marca"): cs.append(c); t += c["dur"]
+            if t + c["dur"] <= s.get("storyAte", 210) and c["tipo"] not in ("olhos", "escolha", "marca", "vinheta"): cs.append(c); t += c["dur"]
         s["cenas"] = cs + [{"tipo": "marca", "dur": 90, "texto": "VÍDEO NOVO NO AR", "sub": "TOCA NO POST"}]; q, pr = gravar(slug + "-story", s); render(slug + "-story", pr, q, out / "STORY.mp4")
     print(out)
 main()

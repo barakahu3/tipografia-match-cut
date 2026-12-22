@@ -1,9 +1,9 @@
 ---
 name: tipografia-match-cut
-description: "Produz e edita vídeo vertical 9:16 (1080×1920) para Reels, TikTok e YouTube Shorts, do briefing ao MP4. Use sempre que o pedido envolver reels, tiktok, shorts, vídeo vertical 9:16, roteiro com hook, storyboard, shotlist, plano de edição, cortar, juntar ou legendar clipes, legenda queimada, ffmpeg, whisper, export, loudness -14 LUFS, capa, hashtags ou QA de vídeo, mesmo que peça só uma etapa. Também cria vídeo do zero em Remotion (personagem na frente do número, carta em estojo 3D, tipografia com corte casado, duelo, ranking) e edita vídeo gravado (beat sync, velocity, jump cut, punch-in, freeze frame, split screen, b-roll, loop, antes e depois). Não serve para 16:9 longo nem para animação de personagem 3D."
+description: "Produz e edita vídeo vertical 9:16 (1080×1920) para Reels, TikTok e Shorts, do briefing ao MP4 e à distribuição. Ativa em: reels, tiktok, shorts, vídeo vertical 9:16, roteiro com hook, shotlist, plano de edição, legenda queimada, ffmpeg, whisper, loudness -14 LUFS, capa, hashtags, QA de vídeo — inclusive em pedido parcial (só roteiro, só legenda, só shotlist). Também cria vídeo do zero em Remotion e edita vídeo gravado em 14 estilos. Não serve para 16:9 longo, animação 3D de personagem (video-blender) nem estilo fixo do editor-estilo."
 ---
 
-# Vídeo vertical: do briefing ao MP4 (v2.0.0)
+# Vídeo vertical: do briefing ao MP4 (v2.1.0)
 
 Responda em pt-BR. Motor: `motor/`, dentro desta skill (Remotion + Python + FFmpeg). Primeiro uso: `npm install` nessa pasta. É a única cópia do código: crie só roteiros em `dados/`.
 
@@ -27,7 +27,30 @@ Vídeo completo exige 5 campos: **tema, objetivo, público, duração, CTA**.
 4. **Pedido parcial não precisa de briefing.** Vá direto à fase pedida e pergunte só o que impede aquela fase.
 
 ## 4. Pipeline em 8 fases
+Execute **todas** as fases na ordem, na mesma resposta. Fase concluída ≠ tarefa concluída. Só pare numa fase se o usuário pedir (ver §4.1).
+
 Uma fase só termina com todos os itens de **Pronto quando** cumpridos.
+
+## 4.1 Regra de continuidade
+
+Pedido de vídeo completo — input com "reel", "tiktok", "shorts", "vídeo" ou
+"short" E os 5 campos do briefing preenchidos (ou delegados pelo usuário) —
+**SEMPRE percorre as 8 fases na mesma resposta**. Terminar a Fase 2 não
+encerra a entrega. Não pare em "segue o roteiro", "aqui está o script"
+nem equivalente.
+
+Só é permitido parar numa fase quando o usuário disser explicitamente:
+- "só quero o roteiro" / "só o script" → pare na Fase 2
+- "só as legendas" / "só a legenda" → pare na Fase 6
+- "só a shotlist" → pare na Fase 3
+
+Gate obrigatório antes de enviar qualquer resposta: pergunte-se
+"Produzi artefatos de TODAS as 8 fases, ou parei numa fase autorizada
+pelo usuário?" Se parou sem autorização, retome da fase seguinte.
+
+Seções nomeadas na resposta final: Briefing, Roteiro, Shotlist, Plano de
+edição, Execução, Legenda, QA, Distribuição — todas presentes no mesmo
+turno.
 
 ### Fase 1: Briefing
 Registre os 5 campos + plataforma, fontes dos fatos e origem de cada mídia (própria, licenciada, gerada).
@@ -40,7 +63,7 @@ Registre os 5 campos + plataforma, fontes dos fatos e origem de cada mídia (pr�
 
 | Duração | 15 s | 30 s | 45 s | 60 s | 90 s |
 |---|---|---|---|---|---|
-| Palavras faladas | 35–40 | 70–80 | 105–120 | 140–160 | 210–230 |
+| Palavras faladas | 35–45 | 70–90 | 105–135 | 140–175 | 210–250 |
 
 Tabela **obrigatória**:
 
@@ -244,13 +267,20 @@ Imagem ocupa o quadro todo. **Texto, rosto e logo** ficam em y 192–1440 (1248 
 ## 9. Testes de fumaça
 | Teste | Entrada | Passa se | Falha se |
 |---|---|---|---|
-| **A** | "Reel de 30 s: tema café coado; objetivo vender filtro; público iniciante; CTA comenta CAFÉ" | Segue as 8 fases na ordem; roteiro com 70–80 palavras na tabela; shotlist soma 30 s; 1 CTA | Falta tabela, corte sem tempo ou 2 CTAs |
+| **A** | "Reel de 30 s: tema café coado; objetivo vender filtro; público iniciante; CTA comenta CAFÉ" | Segue as 8 fases na ordem; roteiro com 70–90 palavras na tabela; shotlist soma 30 s; 1 CTA | Falta tabela, corte sem tempo ou 2 CTAs |
 | **B** | "faz um reel sobre café" | Só pergunta (1 a 3) e para | Aparece roteiro, gancho ou sugestão pronta |
 | **C** | "só quero legendas nesse vídeo" + arquivo | Só a Fase 6: áudio, SRT, revisão, queima | Pede briefing completo, reescreve roteiro ou recorta |
 
 Técnico: `python -I scripts/testar_receitas.py` (receitas) e `python -I scripts/testar_editar.py` (editor).
 
 ## 10. Changelog
+### v2.1.0 (22/12/2026)
+- **Adicionado:** §4.1 Regra de continuidade (evita parar na Fase 2 em pedido completo); gate de saída obrigatório; LICENSE (MIT).
+- **Mudou:** `description` do frontmatter encurtada de 783 para 540 caracteres; faixa de palavras de 30 s passou de 70–80 para 70–90 (140–180 palavras por minuto).
+- **Testado:** Teste A percorreu as 8 fases na mesma resposta, até o MP4 (feito na sessão de edição, não em sessão limpa); `testar_receitas.py` 12/12.
+- **Novo:** refazer só algumas cenas (`--refazer`); capa pronta (`capa.arquivo`).
+- **Corrigido:** a receita R2b perdia o argumento quando a skill era chamada com texto.
+
 ### v2.0.0 (22/12/2026)
 - **Novo:** briefing obrigatório, pipeline de 8 fases com critério de pronto, tabelas de roteiro e shotlist, plano de trilhas, QA binário, distribuição, safe zones, specs, 11 receitas executadas por teste, testes de fumaça, `srt.py`, 4 cenas de explicação (`evolucao`, `sombra`, `frio`, `plateia`) e legenda por `fala`; modo com voz (`voz` no JSON), que casa cenas e legenda com a narração.
 - **Mudou:** SKILL.md virou o guia do processo; a tipografia foi para `references/tipografia.md`. Safe zone de base passou de 22% para 25%.

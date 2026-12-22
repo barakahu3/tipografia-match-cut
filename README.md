@@ -1,5 +1,7 @@
 # Edição de vídeo e tipografia com corte casado
 
+> **v2.1.0** — regra de continuidade no pipeline, description encurtada, LICENSE MIT, faixa de palavras ajustada.
+
 Skill para o Claude Code que leva um vídeo vertical do briefing ao MP4: roteiro, plano de edição, montagem, legenda, som, capa e textos do post. São três caminhos:
 
 - **Cinema** (`cinema.py`): vídeo do zero com profundidade, câmera e trilha própria. Aceita uma narração pronta, que passa a mandar no tempo das cenas.
