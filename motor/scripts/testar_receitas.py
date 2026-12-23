@@ -16,15 +16,21 @@ def pcm(f): return np.frombuffer(subprocess.run(["ffmpeg", "-nostdin", "-v", "er
 ff("-f", "lavfi", "-i", "color=0x303848:s=1080x1920:r=30:d=4,drawbox=x=440:y=860:w=200:h=200:color=white:t=fill", "-f", "lavfi", "-i", "anoisesrc=d=4:c=pink:a=0.05", "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "48000", "-ac", "2", "-shortest", "vert.mp4")
 ff("-f", "lavfi", "-i", "testsrc2=s=1280x720:r=25:d=3", "-f", "lavfi", "-i", "sine=f=300:d=3", "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-c:a", "aac", "deit.mp4")
 ff("-f", "lavfi", "-i", "anoisesrc=d=8:c=pink:a=0.5,volume='if(between(t,2,6),1,0)':eval=frame", "-ar", "48000", "voz.wav"); ff("-f", "lavfi", "-i", "sine=f=9000:d=8,volume=2", "-ar", "48000", "musica.wav")
-(D / "legendas.srt").write_text("1\n00:00:01,000 --> 00:00:03,000\ncafé COADO\n\n", encoding="utf-8"); shutil.copy(M / "public/fontes/Montserrat.ttf", D)
+(D / "legendas.srt").write_text("1\n00:00:01,000 --> 00:00:03,000\ncafé COADO\n\n", encoding="utf-8")
 for n in ("clipe1.mp4", "clipe2.mp4"): shutil.copy(D / "vert.mp4", D / n)
-def rodar(k, entrada="vert.mp4"):
-    r = subprocess.run([bash, "-e", "-c", R[k].replace("entrada.mp4", entrada)], cwd=D, capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, env={**os.environ, "MOTOR": M.as_posix()}); assert r.returncode == 0, (r.stderr or r.stdout)[-300:]; return r.stdout
+def rodar(k, entrada="vert.mp4", troca=(), log=False):
+    c = R[k].replace("entrada.mp4", entrada)
+    for a, b in troca: assert a in c, f"receita sem {a}"; c = c.replace(a, b)
+    sh = D / f"{k}.sh"; sh.write_text(c, encoding="utf-8", newline="\n")  # por arquivo: em "bash -c" o Windows come as barras
+    r = subprocess.run([bash, "-e", sh.name], cwd=D, capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, env={**os.environ, "MOTOR": M.as_posix()}); assert r.returncode == 0, (r.stderr or r.stdout)[-300:]; return r.stderr if log else r.stdout
 def ok(c, t): assert c, t; return t
 def r1(): rodar("R1", "deit.mp4"); v, a, d = pr("r1.mp4"); return ok((v["width"], v["height"], v["r_frame_rate"], a["sample_rate"]) == (1080, 1920, "30/1", "48000"), f"{v['width']}x{v['height']} {v['r_frame_rate']}")
 def r2a(): rodar("R2a"); i, p = lufs("r2a.mp4"); return ok(abs(i + 14) <= 1.5 and p <= -1, f"{i} LUFS, pico {p}")
 def r2b(): rodar("R2b"); i, p = lufs("r2b.mp4"); return ok(abs(i + 14) <= .6 and p <= -1, f"{i} LUFS, pico {p}")
-def r3(): rodar("R3"); d = quadro("r3.mp4", 2) - quadro("vert.mp4", 2); y, x = np.nonzero(abs(d) > 60); y0, y1 = y.min(), y.max(); fora = (abs(quadro("r3.mp4", .5) - quadro("vert.mp4", .5)) > 60).sum(); return ok(1250 <= (y0 + y1) / 2 <= 1350 and 35 <= y1 - y0 <= 90 and x.max() <= 918 and fora == 0, f"texto em y {y0}-{y1}, x {x.min()}-{x.max()}, some fora do tempo: {fora == 0}")
+def r3():
+    fonte = re.findall(r"fontselect: \(Montserrat[^)]*\) -> ([^,\s]+)", rodar("R3", log=True)); assert fonte and set(fonte) == {"Montserrat-Bold"}, f"fonte aplicada: {fonte or 'desconhecida'}, esperada Montserrat-Bold"
+    rodar("R3", troca=[("FontName=Montserrat", "FontName=Arial"), ("r3.mp4", "r3_arial.mp4")]); larg = lambda f: np.ptp(np.nonzero(abs(quadro(f, 2) - quadro("vert.mp4", 2)) > 60)[1]); a, b = larg("r3.mp4"), larg("r3_arial.mp4"); assert abs(a - b) > .05 * b, f"mesma largura que Arial: {a} e {b} px"
+    d = quadro("r3.mp4", 2) - quadro("vert.mp4", 2); y, x = np.nonzero(abs(d) > 60); y0, y1 = y.min(), y.max(); fora = (abs(quadro("r3.mp4", .5) - quadro("vert.mp4", .5)) > 60).sum(); return ok(1250 <= (y0 + y1) / 2 <= 1350 and 24 <= y1 - y0 <= 90 and x.max() <= 918 and fora == 0, f"{fonte[0]} ({a} px; Arial daria {b}), texto em y {y0}-{y1}, x {x.min()}-{x.max()}, some fora do tempo: {fora == 0}")
 def r4(): rodar("R4"); return ok(abs(pr("r4.mp4")[2] - 8) < .2, f"{pr('r4.mp4')[2]:.2f} s de 2 clipes de 4 s")
 def r5():
     rodar("R5"); s = pcm("r5.wav"); f = lambda a, b: np.abs(np.fft.rfft(s[int(a*48000):int(b*48000)] * np.hanning(int(b*48000) - int(a*48000)))); g = lambda a: 20*np.log10(f(a, a + 1)[8998:9003].max()); q = g(.5) - g(4); return ok(9 <= q <= 16, f"música cai {q:.1f} dB com a voz")

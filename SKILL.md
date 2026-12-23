@@ -3,7 +3,7 @@ name: tipografia-match-cut
 description: "Produz e edita vídeo vertical 9:16 (1080×1920) para Reels, TikTok e Shorts, do briefing ao MP4 e à distribuição. Ativa em: reels, tiktok, shorts, vídeo vertical 9:16, roteiro com hook, shotlist, plano de edição, legenda queimada, ffmpeg, whisper, loudness -14 LUFS, capa, hashtags, QA de vídeo — inclusive em pedido parcial (só roteiro, só legenda, só shotlist). Também cria vídeo do zero em Remotion e edita vídeo gravado em 14 estilos. Não serve para 16:9 longo, animação 3D de personagem (video-blender) nem estilo fixo do editor-estilo."
 ---
 
-# Vídeo vertical: do briefing ao MP4 (v2.1.0)
+# Vídeo vertical: do briefing ao MP4 (v2.1.1)
 
 Responda em pt-BR. Motor: `motor/`, dentro desta skill (Remotion + Python + FFmpeg). Primeiro uso: `npm install` nessa pasta. É a única cópia do código: crie só roteiros em `dados/`.
 
@@ -116,11 +116,19 @@ Shot de no máximo 3,0 s no miolo; média entre 1,5 e 2,5 s. Hook e última cena
 **Pronto quando:** comando terminou com código 0; originais intactos; arquivo abre no `ffprobe`.
 
 ### Fase 6: Legenda queimada
+### 6.0 Vídeo já tem legenda embutida?
+Antes de queimar legenda nova, inspecione o vídeo:
+- **Legenda parcial** (só algumas cenas): identifique as lacunas (comparar transcrição do áudio × texto visível nos quadros), preserve o estilo existente (fonte, tamanho, cor de destaque, animação) e preencha só o que falta. NÃO queime por cima das existentes. NÃO troque o estilo.
+- **Legenda completa**: avise o usuário e pergunte se quer (a) trocar o estilo (re-render completo) ou (b) só conferir. Não queime por cima.
+- **Sem legenda**: seguir o fluxo normal (extrair áudio → transcrever → revisar SRT → queimar).
+
+Preservar o áudio original com `-c:a copy` (não recomprimir) quando o vídeo já vier pronto.
+
 1. Extraia o áudio (R6). 2. Transcreva para SRT (R6). 3. **Leia e corrija o SRT inteiro**: nomes próprios erram sem avisar. 4. Queime (R3).
 
 | Parâmetro | Valor (base 1080×1920) |
 |---|---|
-| Fonte | Montserrat Bold (está em `public/fontes/`); Inter ou Anton se instaladas |
+| Fonte | Montserrat Bold (`public/fontes/Montserrat-Bold.ttf`, estática); Inter ou Anton se instaladas |
 | Tamanho | 48–64 px |
 | Contorno | preto, 4–6 px |
 | Bloco | 1 a 3 palavras, até 20 caracteres |
@@ -171,7 +179,7 @@ Entregue em `videos/<slug>/postar/`: `VIDEO.mp4`, `CAPA.jpg`, `LEGENDA.txt`, `TI
 11. Não copiar criador 1:1: leve a técnica, não o texto, a imagem ou o som.
 
 ## 6. Receitas FFmpeg
-Bash (no Windows, Git Bash). Rode **dentro da pasta dos arquivos**, com nomes sem espaço: `C:` e `\` quebram o filtro `subtitles`. `scripts/testar_receitas.py` extrai estes blocos daqui e executa cada um.
+Bash (no Windows, Git Bash). Rode **dentro da pasta dos arquivos**, com nomes sem espaço: `C:` e `\` quebram o filtro `subtitles`. Antes de R3 e R6, defina `MOTOR` com o caminho absoluto da pasta do motor; a R3 escapa o `C:` da pasta de fontes sozinha. `scripts/testar_receitas.py` extrai estes blocos daqui e executa cada um.
 
 **R1. Normalizar para 1080×1920** (encaixa e completa com preto; para preencher cortando, troque `decrease` por `increase` e `pad=…` por `crop=1080:1920`)
 ```bash
@@ -190,9 +198,12 @@ v() { echo "$M" | grep "\"$*\"" | sed 's/.*: "\([^"]*\)".*/\1/'; }
 ffmpeg -nostdin -y -i entrada.mp4 -c:v copy -af "loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=$(v input_i):measured_TP=$(v input_tp):measured_LRA=$(v input_lra):measured_thresh=$(v input_thresh):offset=$(v target_offset):linear=true,aresample=48000" -c:a aac -b:a 320k r2b.mp4
 ```
 
-**R3. Queimar SRT** (`PlayRes` faz os números valerem em pixels; `MarginV=590` põe o centro de uma linha em y≈1300)
+**R3. Queimar SRT** (`PlayRes` faz os números valerem em pixels; `MarginV=590` põe o centro de uma linha em y≈1300; confira no log `fontselect: … -> Montserrat-Bold`)
 ```bash
-ffmpeg -nostdin -y -i entrada.mp4 -vf "subtitles=legendas.srt:fontsdir=.:force_style='PlayResX=1080,PlayResY=1920,FontName=Montserrat,Bold=1,FontSize=60,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=1,Outline=5,Shadow=0,Alignment=2,MarginV=590,MarginL=90,MarginR=162'" -c:v libx264 -crf 19 -preset slow -pix_fmt yuv420p -c:a copy r3.mp4
+F=$(cygpath -m "$MOTOR/public/fontes" 2>/dev/null || echo "$MOTOR/public/fontes")
+[ -f "$F/Montserrat-Bold.ttf" ] || echo "AVISO: sem Montserrat-Bold.ttf em $F, a legenda sairá em outra fonte" >&2
+F=${F/:/\\:}
+ffmpeg -nostdin -y -i entrada.mp4 -vf "subtitles=legendas.srt:fontsdir='$F':force_style='PlayResX=1080,PlayResY=1920,FontName=Montserrat,Bold=1,FontSize=60,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=1,Outline=5,Shadow=0,Alignment=2,MarginV=590,MarginL=90,MarginR=162'" -c:v libx264 -crf 19 -preset slow -pix_fmt yuv420p -c:a copy r3.mp4
 ```
 
 **R4. Concatenar clipes** (normalize todos com R1 antes: codec, tamanho, fps e áudio precisam ser iguais)
@@ -274,6 +285,13 @@ Imagem ocupa o quadro todo. **Texto, rosto e logo** ficam em y 192–1440 (1248 
 Técnico: `python -I scripts/testar_receitas.py` (receitas) e `python -I scripts/testar_editar.py` (editor).
 
 ## 10. Changelog
+### v2.1.1 (22/12/2026)
+- **Corrigido:** receita R3 (legenda queimada) — Montserrat variável fazia o FFmpeg cair para Arial. Agora usa Montserrat Bold estática com `fontsdir` absoluto; `testar_receitas.py` verifica a fonte aplicada.
+- **Adicionado:** §6.0 "Vídeo já tem legenda embutida" — regra para legendar só lacunas preservando o estilo existente, sem duplicar.
+- **Sincronizado:** motor/package.json para 2.1.1.
+- **Incluído no commit:** references/cinema.md (alteração local pendente da v2.1.0).
+- **Validado:** Testes de fumaça A, B e C passaram em sessão limpa na v2.1.0.
+
 ### v2.1.0 (22/12/2026)
 - **Adicionado:** §4.1 Regra de continuidade (evita parar na Fase 2 em pedido completo); gate de saída obrigatório; LICENSE (MIT).
 - **Mudou:** `description` do frontmatter encurtada de 783 para 540 caracteres; faixa de palavras de 30 s passou de 70–80 para 70–90 (140–180 palavras por minuto).

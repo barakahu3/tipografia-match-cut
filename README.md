@@ -1,6 +1,6 @@
 # Edição de vídeo e tipografia com corte casado
 
-> **v2.1.0** — regra de continuidade no pipeline, description encurtada, LICENSE MIT, faixa de palavras ajustada.
+> **v2.1.1** — legenda queimada sai em Montserrat Bold (antes caía para Arial) e regra para vídeo que já tem legenda embutida.
 
 Skill para o Claude Code que leva um vídeo vertical do briefing ao MP4: roteiro, plano de edição, montagem, legenda, som, capa e textos do post. São três caminhos:
 

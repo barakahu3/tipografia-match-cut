@@ -50,6 +50,10 @@ Nasceu em 22/12/2026, depois da crítica "a capa não ficou legal e o vídeo est
 - Rode primeiro `cinema.py <slug> --som` e leia "voz: X/Y palavras casadas". Abaixo de 80% ele aborta. Nome próprio não casado (Gastly) é normal: confira a pronúncia de ouvido.
 - Música e efeitos caem 12 dB durante a fala. `storyAte` conta quadros já com a duração da voz: confira o story, porque a cena que não cabe é pulada.
 - Prefira a tomada sem pausa no meio da frase: a primeira do Gengar parava em "já foi... humano".
+
+**Corrigir só uma cena:** `cinema.py <slug> --so-video --refazer 1,6` renderiza as cenas 1 e 6 (contando de 0) e troca no vídeo pronto. Só vale se as durações não mudaram.
+`capa.arquivo` usa uma capa pronta (série com capa própria) no lugar da capa do motor.
+
 **Story:** `storyAte` (padrão 210) é o limite de quadros tirados do vídeo.
 
 Comece cada cena em múltiplo de 15 quadros. Não use as sete sempre: troque a ordem e o herói para os vídeos não ficarem iguais.
