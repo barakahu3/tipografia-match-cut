@@ -3,7 +3,7 @@ name: tipografia-match-cut
 description: "Produz e edita vídeo vertical 9:16 (1080×1920) para Reels, TikTok e Shorts, do briefing ao MP4 e à distribuição. Ativa em: reels, tiktok, shorts, vídeo vertical 9:16, roteiro com hook, shotlist, plano de edição, legenda queimada, ffmpeg, whisper, loudness -14 LUFS, capa, hashtags, QA de vídeo — inclusive em pedido parcial (só roteiro, só legenda, só shotlist). Também cria vídeo do zero em Remotion e edita vídeo gravado em 14 estilos. Não serve para 16:9 longo, animação 3D de personagem (video-blender) nem estilo fixo do editor-estilo."
 ---
 
-# Vídeo vertical: do briefing ao MP4 (v2.1.3)
+# Vídeo vertical: do briefing ao MP4 (v2.1.4)
 
 Responda em pt-BR. Motor: `motor/`, dentro desta skill (Remotion + Python + FFmpeg). Primeiro uso: `npm install` nessa pasta. É a única cópia do código: crie só roteiros em `dados/`.
 
@@ -129,7 +129,7 @@ Preservar o áudio original com `-c:a copy` (não recomprimir) quando o vídeo j
 | Parâmetro | Valor (base 1080×1920) |
 |---|---|
 | Fonte | Montserrat Bold (`public/fontes/Montserrat-Bold.ttf`, estática); Inter ou Anton se instaladas |
-| Tamanho | 72–96 px (recomendado 80; Montserrat Bold rende ~37 px de altura renderizada) |
+| Tamanho | 72–92 px (recomendado 80; Montserrat Bold rende ~37 px de altura renderizada; acima de 92 um bloco de 20 chars CAIXA ALTA quebra em 2 linhas) |
 | Contorno | preto, 4–6 px |
 | Bloco | 1 a 3 palavras, até 20 caracteres |
 | Permanência | 0,2 s no mínimo; sai quando o próximo entra |
@@ -285,6 +285,11 @@ Imagem ocupa o quadro todo. **Texto, rosto e logo** ficam em y 192–1440 (1248 
 Técnico: `python -I scripts/testar_receitas.py` (receitas) e `python -I scripts/testar_editar.py` (editor).
 
 ## 10. Changelog
+### v2.1.4 (22/12/2026)
+- Teto Fase 6: 96 → 92 (R3_20_92 passa, R3_20_94_quebra detecta). 15/15 receitas.
+- `package-lock.json` publicado; README: "Tempos e downloads esperados" + "Como saber se deu certo".
+- Remotion 4.0.539 → 4.0.551: elimina os 13 alertas do `npm audit`.
+
 ### v2.1.3 (22/12/2026)
 - **Adicionado:** teste regressivo de 20 chars CAIXA ALTA na R3 (verifica fonte, altura, quebra de linha e safe zone; falha se o bloco quebrar em duas linhas ou sair da safe zone).
 - **Auditoria:** instalação limpa seguindo só o README — funcionou até o vídeo de exemplo no Git Bash; corrigidos no README os comandos do PowerShell (`~` criava pasta no lugar errado, `npm` era bloqueado) e a falta do `opencv-python`, usado por `recorte.py`.

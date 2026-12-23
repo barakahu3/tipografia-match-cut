@@ -33,12 +33,17 @@ def r3():
     fonte = re.findall(r"fontselect: \(Montserrat[^)]*\) -> ([^,\s]+)", rodar("R3", log=True)); assert fonte and set(fonte) == {"Montserrat-Bold"}, f"fonte aplicada: {fonte or 'desconhecida'}, esperada Montserrat-Bold"
     rodar("R3", troca=[("FontName=Montserrat", "FontName=Arial"), ("r3.mp4", "r3_arial.mp4")]); larg = lambda f: np.ptp(np.nonzero(abs(quadro(f, 2) - quadro("vert.mp4", 2)) > 60)[1]); a, b = larg("r3.mp4"), larg("r3_arial.mp4"); assert abs(a - b) > .05 * b, f"mesma largura que Arial: {a} e {b} px"
     d = quadro("r3.mp4", 2) - quadro("vert.mp4", 2); y, x = np.nonzero(abs(d) > 60); y0, y1 = y.min(), y.max(); fora = (abs(quadro("r3.mp4", .5) - quadro("vert.mp4", .5)) > 60).sum(); return ok(1250 <= (y0 + y1) / 2 <= 1350 and 35 <= y1 - y0 <= 90 and x.max() <= 918 and fora == 0, f"{fonte[0]} ({a} px; Arial daria {b}), texto em y {y0}-{y1}, x {x.min()}-{x.max()}, some fora do tempo: {fora == 0}")
-def r3_20():
-    fonte = set(re.findall(r"fontselect: \(Montserrat[^)]*\) -> ([^,\s]+)", rodar("R3", troca=[("legendas.srt", "vinte.srt"), ("r3.mp4", "r3_20.mp4")], log=True))); assert fonte == {"Montserrat-Bold"}, f"fonte aplicada: {fonte or 'desconhecida'}"
-    tinta = lambda s: abs(quadro("r3_20.mp4", s) - quadro("vert.mp4", s)) > 60; m = tinta(2); y, x = np.nonzero(m); assert len(y), "legenda não apareceu"
+# Teto seguro: 92 (acima quebra em 2 linhas para bloco de 20 chars CAIXA ALTA)
+def r3_20(tam=None, quebra=False):
+    atual = re.search(r"FontSize=\d+", R["R3"]).group(); saida = f"r3_20_{tam or 'atual'}.mp4"
+    fonte = set(re.findall(r"fontselect: \(Montserrat[^)]*\) -> ([^,\s]+)", rodar("R3", troca=[("legendas.srt", "vinte.srt"), ("r3.mp4", saida), (atual, f"FontSize={tam}" if tam else atual)], log=True))); assert fonte == {"Montserrat-Bold"}, f"fonte aplicada: {fonte or 'desconhecida'}"
+    tinta = lambda s: abs(quadro(saida, s) - quadro("vert.mp4", s)) > 60; m = tinta(2); y, x = np.nonzero(m); assert len(y), "legenda não apareceu"
     cheia = m.any(1).astype(int); linhas = int((np.diff(np.r_[0, cheia]) == 1).sum()); x0, x1, y0, y1 = x.min(), x.max(), y.min(), y.max(); med = f"{linhas} linha(s), {y1 - y0} px de altura, x {x0}-{x1}, y {y0}-{y1}"
+    if quebra: return ok(linhas == 2, ("quebra detectada, como esperado: " if linhas == 2 else "devia quebrar em 2 linhas: ") + med)
     assert linhas == 1, "quebrou: " + med; assert 35 <= y1 - y0 <= 45, "altura fora de 35-45: " + med; assert x0 >= 90 and x1 <= 918 and y0 >= 192 and y1 <= 1440, "fora da safe zone: " + med
     assert not tinta(.5).any() and not tinta(3.5).any(), "aparece fora do tempo"; return med
+def r3_20_92(): return r3_20(92)
+def r3_20_94_quebra(): return r3_20(94, quebra=True)
 def r4(): rodar("R4"); return ok(abs(pr("r4.mp4")[2] - 8) < .2, f"{pr('r4.mp4')[2]:.2f} s de 2 clipes de 4 s")
 def r5():
     rodar("R5"); s = pcm("r5.wav"); f = lambda a, b: np.abs(np.fft.rfft(s[int(a*48000):int(b*48000)] * np.hanning(int(b*48000) - int(a*48000)))); g = lambda a: 20*np.log10(f(a, a + 1)[8998:9003].max()); q = g(.5) - g(4); return ok(9 <= q <= 16, f"música cai {q:.1f} dB com a voz")
@@ -52,10 +57,10 @@ def r8(): rodar("R8"); w = [(quadro("r8.mp4", t)[960] > 150).sum() for t in (.5,
 def r9(): o = rodar("R9"); return ok("ffmpeg ok" in o, " / ".join(o.strip().split("\n")[1:]))
 def r10(): rodar("R10"); v, a, d = pr("r10.mp4"); return ok((v["profile"], v["pix_fmt"], v["r_frame_rate"], v["color_space"]) == ("High", "yuv420p", "30/1", "bt709"), f"{v['profile']} {v['pix_fmt']} {v['color_space']}")
 def r11(): o = rodar("R11"); return ok("width=1080" in o and "I:" in o and "Peak:" in o, "medidas impressas")
-T = [r1, r2a, r2b, r3, r3_20, r4, r5, r6, r7, r8, r9, r10, r11]; ruim = 0
+T = [r1, r2a, r2b, r3, r3_20, r3_20_92, r3_20_94_quebra, r4, r5, r6, r7, r8, r9, r10, r11]; ruim = 0
 def um(t):
     try: return True, t()
     except Exception as e: return False, f"{type(e).__name__}: {e}"
 with ThreadPoolExecutor(3) as ex:
-    for t, (c, m) in zip(T, ex.map(um, T)): ruim += not c; print("OK   " if c else "RUIM ", t.__name__.upper(), m)
+    for t, (c, m) in zip(T, ex.map(um, T)): ruim += not c; print("OK   " if c else "RUIM ", "R" + t.__name__[1:], m)
 print(f"{len(T) - ruim}/{len(T)} receitas passaram"); shutil.rmtree(D, ignore_errors=True); sys.exit(ruim > 0)

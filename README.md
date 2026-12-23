@@ -1,6 +1,6 @@
 # Edição de vídeo e tipografia com corte casado
 
-> **v2.1.3** — instalação revisada do zero (comandos do PowerShell corrigidos) e teste automático da legenda de 20 caracteres.
+> **v2.1.4** — Remotion atualizado (sem alertas no `npm audit`), versões travadas e guia para conferir a instalação.
 
 Skill para o Claude Code que leva um vídeo vertical do briefing ao MP4: roteiro, plano de edição, montagem, legenda, som, capa e textos do post. São três caminhos:
 
@@ -69,6 +69,11 @@ pip3 install numpy pillow opencv-python faster-whisper
 
 No PowerShell, use `$HOME` e `npm.cmd` como está acima: com `~` o Git cria uma pasta chamada "~" no lugar errado, e o `npm` puro costuma ser bloqueado pelo Windows.
 
+**Tempos e downloads esperados**
+- `npm install` pode levar de 5 a 8 minutos na primeira vez (Remotion e dependências, cerca de 530 MB). Parece travado, mas não está.
+- O primeiro vídeo baixa o Chrome headless (cerca de 120 MB) para `motor/node_modules/.remotion`. Só acontece uma vez.
+- `pip install` do OpenCV é rápido (cerca de 30 s).
+
 3. Teste com o exemplo:
 
 ```
@@ -79,6 +84,29 @@ python -I scripts/gerar.py exemplo-colecao --story
 Se `python` ou `pip` não existir no Mac ou no Linux, use `python3` e `pip3`. Os quadros de teste saem em `motor/out/`, e a entrega em `motor/videos/<nome>/postar/`.
 
 Para usar em um projeto só, troque `~/.claude/skills/` por `.claude/skills/` dentro dele. Para atualizar, rode `git pull` na pasta da skill.
+
+## Como saber se deu certo
+1. Na pasta da skill, rode o teste das receitas:
+
+```
+cd motor
+python -I scripts/testar_receitas.py
+```
+
+O esperado é terminar com `15/15 receitas passaram`, com `R3 Montserrat-Bold`, `R3_20_92` e `R3_20_94_quebra` na lista.
+
+2. Na mesma pasta, gere o vídeo de exemplo:
+
+```
+python -I scripts/gerar.py exemplo-colecao --story
+```
+
+O vídeo sai em `motor/videos/exemplo-colecao/postar/VIDEO.mp4`.
+
+| Se aparecer | O que fazer |
+|---|---|
+| `Arial-BoldMT` | A Montserrat não foi encontrada. Confira se existe `motor/public/fontes/Montserrat-Bold.ttf` |
+| `No module named 'cv2'` | `pip install opencv-python` |
 
 ## Como usar
 Abra uma conversa nova no Claude Code e peça normalmente. A skill entra sozinha:
