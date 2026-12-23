@@ -1,6 +1,6 @@
 # Edição de vídeo e tipografia com corte casado
 
-> **v2.1.2** — legenda em tamanho 80 (volta à altura visual anterior) e motor completo, com `Cinema.tsx` e `Viagem.tsx`.
+> **v2.1.3** — instalação revisada do zero (comandos do PowerShell corrigidos) e teste automático da legenda de 20 caracteres.
 
 Skill para o Claude Code que leva um vídeo vertical do briefing ao MP4: roteiro, plano de edição, montagem, legenda, som, capa e textos do post. São três caminhos:
 
@@ -49,12 +49,25 @@ No Mac, com Homebrew: `brew install git node python ffmpeg`.
 
 2. Abra um terminal novo e baixe a skill:
 
+No Windows (PowerShell):
+
+```powershell
+git clone https://github.com/barakahu3/tipografia-match-cut "$HOME/.claude/skills/tipografia-match-cut"
+cd "$HOME/.claude/skills/tipografia-match-cut/motor"
+npm.cmd install
+pip install numpy pillow opencv-python faster-whisper
+```
+
+No Mac ou no Linux:
+
 ```
 git clone https://github.com/barakahu3/tipografia-match-cut ~/.claude/skills/tipografia-match-cut
 cd ~/.claude/skills/tipografia-match-cut/motor
 npm install
-pip install numpy pillow faster-whisper
+pip3 install numpy pillow opencv-python faster-whisper
 ```
+
+No PowerShell, use `$HOME` e `npm.cmd` como está acima: com `~` o Git cria uma pasta chamada "~" no lugar errado, e o `npm` puro costuma ser bloqueado pelo Windows.
 
 3. Teste com o exemplo:
 
@@ -82,6 +95,7 @@ Para conhecer melhor, pergunte: "o que a skill tipografia-match-cut faz?". As in
 | Node 20.19+ | Vídeo do zero (Remotion) | Só edita vídeo gravado |
 | Python 3.10+, `numpy`, `Pillow` | Todos os scripts | Os scripts não rodam |
 | FFmpeg no PATH | Montar e exportar | Entrega roteiro, plano e comandos, sem o vídeo |
+| `opencv-python` | Recortar personagem de uma imagem (`recorte.py`) | O resto funciona; só o recorte não roda |
 | `faster-whisper` | Legenda automática e narração | Pede o texto ou o SRT pronto |
 | Blender (opcional) | Criar objetos 3D novos | Usa os objetos que já vêm |
 

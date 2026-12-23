@@ -3,7 +3,7 @@ name: tipografia-match-cut
 description: "Produz e edita vídeo vertical 9:16 (1080×1920) para Reels, TikTok e Shorts, do briefing ao MP4 e à distribuição. Ativa em: reels, tiktok, shorts, vídeo vertical 9:16, roteiro com hook, shotlist, plano de edição, legenda queimada, ffmpeg, whisper, loudness -14 LUFS, capa, hashtags, QA de vídeo — inclusive em pedido parcial (só roteiro, só legenda, só shotlist). Também cria vídeo do zero em Remotion e edita vídeo gravado em 14 estilos. Não serve para 16:9 longo, animação 3D de personagem (video-blender) nem estilo fixo do editor-estilo."
 ---
 
-# Vídeo vertical: do briefing ao MP4 (v2.1.2)
+# Vídeo vertical: do briefing ao MP4 (v2.1.3)
 
 Responda em pt-BR. Motor: `motor/`, dentro desta skill (Remotion + Python + FFmpeg). Primeiro uso: `npm install` nessa pasta. É a única cópia do código: crie só roteiros em `dados/`.
 
@@ -285,6 +285,10 @@ Imagem ocupa o quadro todo. **Texto, rosto e logo** ficam em y 192–1440 (1248 
 Técnico: `python -I scripts/testar_receitas.py` (receitas) e `python -I scripts/testar_editar.py` (editor).
 
 ## 10. Changelog
+### v2.1.3 (22/12/2026)
+- **Adicionado:** teste regressivo de 20 chars CAIXA ALTA na R3 (verifica fonte, altura, quebra de linha e safe zone; falha se o bloco quebrar em duas linhas ou sair da safe zone).
+- **Auditoria:** instalação limpa seguindo só o README — funcionou até o vídeo de exemplo no Git Bash; corrigidos no README os comandos do PowerShell (`~` criava pasta no lugar errado, `npm` era bloqueado) e a falta do `opencv-python`, usado por `recorte.py`.
+
 ### v2.1.2 (22/12/2026)
 - **Ajustado:** R3 e Fase 6 subiram `FontSize` de 60 para 80 para restaurar a altura visual das legendas (Montserrat Bold estática rende menor que Arial no mesmo tamanho nominal). Teste de altura volta a exigir mínimo 35 px.
 - **Publicado:** `motor/src/Cinema.tsx` e `motor/src/Viagem.tsx` (molde vazio) — completa o motor no GitHub.
