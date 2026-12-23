@@ -3,7 +3,7 @@ name: tipografia-match-cut
 description: "Produz e edita vídeo vertical 9:16 (1080×1920) para Reels, TikTok e Shorts, do briefing ao MP4 e à distribuição. Ativa em: reels, tiktok, shorts, vídeo vertical 9:16, roteiro com hook, shotlist, plano de edição, legenda queimada, ffmpeg, whisper, loudness -14 LUFS, capa, hashtags, QA de vídeo — inclusive em pedido parcial (só roteiro, só legenda, só shotlist). Também cria vídeo do zero em Remotion e edita vídeo gravado em 14 estilos. Não serve para 16:9 longo, animação 3D de personagem (video-blender) nem estilo fixo do editor-estilo."
 ---
 
-# Vídeo vertical: do briefing ao MP4 (v2.1.1)
+# Vídeo vertical: do briefing ao MP4 (v2.1.2)
 
 Responda em pt-BR. Motor: `motor/`, dentro desta skill (Remotion + Python + FFmpeg). Primeiro uso: `npm install` nessa pasta. É a única cópia do código: crie só roteiros em `dados/`.
 
@@ -129,7 +129,7 @@ Preservar o áudio original com `-c:a copy` (não recomprimir) quando o vídeo j
 | Parâmetro | Valor (base 1080×1920) |
 |---|---|
 | Fonte | Montserrat Bold (`public/fontes/Montserrat-Bold.ttf`, estática); Inter ou Anton se instaladas |
-| Tamanho | 48–64 px |
+| Tamanho | 72–96 px (recomendado 80; Montserrat Bold rende ~37 px de altura renderizada) |
 | Contorno | preto, 4–6 px |
 | Bloco | 1 a 3 palavras, até 20 caracteres |
 | Permanência | 0,2 s no mínimo; sai quando o próximo entra |
@@ -198,12 +198,12 @@ v() { echo "$M" | grep "\"$*\"" | sed 's/.*: "\([^"]*\)".*/\1/'; }
 ffmpeg -nostdin -y -i entrada.mp4 -c:v copy -af "loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=$(v input_i):measured_TP=$(v input_tp):measured_LRA=$(v input_lra):measured_thresh=$(v input_thresh):offset=$(v target_offset):linear=true,aresample=48000" -c:a aac -b:a 320k r2b.mp4
 ```
 
-**R3. Queimar SRT** (`PlayRes` faz os números valerem em pixels; `MarginV=590` põe o centro de uma linha em y≈1300; confira no log `fontselect: … -> Montserrat-Bold`)
+**R3. Queimar SRT** (`PlayRes` faz os números valerem em pixels; `MarginV=590` põe o centro de uma linha em y≈1290; confira no log `fontselect: … -> Montserrat-Bold`)
 ```bash
 F=$(cygpath -m "$MOTOR/public/fontes" 2>/dev/null || echo "$MOTOR/public/fontes")
 [ -f "$F/Montserrat-Bold.ttf" ] || echo "AVISO: sem Montserrat-Bold.ttf em $F, a legenda sairá em outra fonte" >&2
 F=${F/:/\\:}
-ffmpeg -nostdin -y -i entrada.mp4 -vf "subtitles=legendas.srt:fontsdir='$F':force_style='PlayResX=1080,PlayResY=1920,FontName=Montserrat,Bold=1,FontSize=60,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=1,Outline=5,Shadow=0,Alignment=2,MarginV=590,MarginL=90,MarginR=162'" -c:v libx264 -crf 19 -preset slow -pix_fmt yuv420p -c:a copy r3.mp4
+ffmpeg -nostdin -y -i entrada.mp4 -vf "subtitles=legendas.srt:fontsdir='$F':force_style='PlayResX=1080,PlayResY=1920,FontName=Montserrat,Bold=1,FontSize=80,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=1,Outline=5,Shadow=0,Alignment=2,MarginV=590,MarginL=90,MarginR=162'" -c:v libx264 -crf 19 -preset slow -pix_fmt yuv420p -c:a copy r3.mp4
 ```
 
 **R4. Concatenar clipes** (normalize todos com R1 antes: codec, tamanho, fps e áudio precisam ser iguais)
@@ -285,6 +285,11 @@ Imagem ocupa o quadro todo. **Texto, rosto e logo** ficam em y 192–1440 (1248 
 Técnico: `python -I scripts/testar_receitas.py` (receitas) e `python -I scripts/testar_editar.py` (editor).
 
 ## 10. Changelog
+### v2.1.2 (22/12/2026)
+- **Ajustado:** R3 e Fase 6 subiram `FontSize` de 60 para 80 para restaurar a altura visual das legendas (Montserrat Bold estática rende menor que Arial no mesmo tamanho nominal). Teste de altura volta a exigir mínimo 35 px.
+- **Publicado:** `motor/src/Cinema.tsx` e `motor/src/Viagem.tsx` (molde vazio) — completa o motor no GitHub.
+- **Corrigido:** exportador agora é seletivo (lista fixa) — imagens de vídeos específicos (`coador_*`, `filtros.jpg`) não vão mais junto.
+
 ### v2.1.1 (22/12/2026)
 - **Corrigido:** receita R3 (legenda queimada) — Montserrat variável fazia o FFmpeg cair para Arial. Agora usa Montserrat Bold estática com `fontsdir` absoluto; `testar_receitas.py` verifica a fonte aplicada.
 - **Adicionado:** §6.0 "Vídeo já tem legenda embutida" — regra para legendar só lacunas preservando o estilo existente, sem duplicar.

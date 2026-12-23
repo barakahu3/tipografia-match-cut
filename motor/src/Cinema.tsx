@@ -1,17 +1,18 @@
 // Acabamento "cinema": um mundo só, com profundidade, do primeiro ao último quadro. Tudo vem do JSON (modo "cinema").
 import React from "react";
 import { Evolucao, Frio, Plateia, Sombra } from "./CenasExplica";
+import { Hud, VIAGEM } from "./Viagem";
 import { AbsoluteFill, Audio, Easing, Img, OffthreadVideo, Sequence, continueRender, delayRender, interpolate, random, staticFile, useCurrentFrame } from "remotion";
 
 export type CenaC = {
-  tipo: "gancho" | "estojo" | "quantos" | "subida" | "olhos" | "escolha" | "marca" | "evolucao" | "sombra" | "frio" | "plateia"; dur: number; inicio: number;
+  tipo: "gancho" | "estojo" | "quantos" | "subida" | "olhos" | "escolha" | "marca" | "evolucao" | "sombra" | "frio" | "plateia" | keyof typeof VIAGEM; dur: number; inicio: number;
   sobre?: string; texto?: string; sub?: string; n?: number; video?: string; de?: number; marca?: [number, number, number]; nota?: string;
   a?: { titulo: string; valor: string; n: number }; b?: { titulo: string; valor: string; n: number }; vezes?: string;
   fala?: string; virada?: string; pulo?: [number, number, number]; opcoes?: [string, string]; pede?: string;
-  semEstojo?: boolean; claro?: boolean; marcos?: [number, number]; troca?: string; vira?: number; fases?: { img: string; nome: string; peso: string }[];
+  semEstojo?: boolean; claro?: boolean; marcos?: [number, number]; troca?: string; vira?: number; viras?: number[]; img?: string; cartas?: string[]; linhas?: string[]; camada?: string; moeda?: boolean; pontos?: [number, number, string][]; zooms?: { r?: [number, number, number, number]; t?: string; livre?: boolean; foto?: number }[]; fonte?: string; fases?: { img: string; nome: string; peso: string }[];
 };
 export type Legenda = { t: string; ini: number; fim: number; forte?: boolean };
-export type PlanoC = { slug: string; som: string; total: number; carta: string; recorte: string; camada: string; logo?: string; cenas: CenaC[]; legendas?: Legenda[]; cor: { ouro: string[]; a: string; b: string; ceu: string }; capa: { sobre: string; valor: string; selo: string; semEstojo?: boolean; claro?: boolean } };
+export type PlanoC = { slug: string; personagem?: { numero: number; nome: string; arte: string; antes: string; depois: string; anteriores: string[] }; som: string; total: number; carta: string; recorte: string; camada: string; logo?: string; cenas: CenaC[]; legendas?: Legenda[]; cor: { ouro: string[]; a: string; b: string; ceu: string }; capa: { sobre: string; valor: string; selo: string; semEstojo?: boolean; claro?: boolean } };
 const S = staticFile;
 export const W = 1080, H = 1920;
 if (typeof document !== "undefined") {
@@ -129,14 +130,14 @@ const Marca: React.FC<{ p: PlanoC; c: CenaC; f: number; g: number }> = ({ p, c, 
   <Clarao x={540} y={800} w={900} o={lin(f, [0, 30], [0.9, 0.3])} cor={p.cor.b} />
   {p.logo && <div style={{ position: "absolute", left: 540 - 330, top: 800 - 330, width: 660, height: 660, transform: `scale(${s + f * 0.0012})`, filter: `drop-shadow(0 0 50px ${p.cor.b})` }}><Img src={S(p.logo)} style={{ width: 660, height: 660, objectFit: "contain" }} /><div style={{ position: "absolute", inset: 0, mixBlendMode: "screen", WebkitMaskImage: `url(${S(p.logo)})`, WebkitMaskSize: "contain", WebkitMaskRepeat: "no-repeat", WebkitMaskPosition: "center", background: `linear-gradient(110deg, transparent ${f * 6 - 40}%, rgba(255,255,255,.85) ${f * 6 - 25}%, transparent ${f * 6 - 10}%)` }} /></div>}
   <Titulo t={c.texto!} f={f - 6} y={1250} tam={150} />{c.sub && <Titulo t={c.sub} f={f - 11} y={1375} tam={46} fonte="Mont" esp={0.05} cor="#d9ccff" />}</>; };
-const CENAS = { gancho: Gancho, estojo: EstojoCena, quantos: Quantos, subida: Subida, olhos: Olhos, escolha: Escolha, marca: Marca, evolucao: Evolucao, sombra: Sombra, frio: Frio, plateia: Plateia };
+const CENAS = { gancho: Gancho, estojo: EstojoCena, quantos: Quantos, subida: Subida, olhos: Olhos, escolha: Escolha, marca: Marca, evolucao: Evolucao, sombra: Sombra, frio: Frio, plateia: Plateia, ...VIAGEM };
 
 /** legenda da fala: um bloco por vez, centro em y 1300; o bloco `forte` cresce */
 const LegendaV: React.FC<{ l: Legenda[]; g: number; cor: string }> = ({ l, g, cor }) => { const b = l.find((x) => g >= x.ini && g < x.fim); if (!b) return null; const e = g - b.ini, q = lin(e, [0, 6], [0, 1], back);
   return <div style={{ position: "absolute", left: 90, width: 828 + 72, top: 1300, transform: `translateY(-50%) scale(${0.82 + 0.18 * q})`, opacity: Math.min(1, 0.35 + e / 3), textAlign: "center", lineHeight: 1, color: "#fff", WebkitTextStroke: b.forte ? "14px #0a0418" : "12px #0a0418", paintOrder: "stroke fill", fontFamily: b.forte ? "Bebas" : "Mont", fontWeight: b.forte ? 400 : 800, fontSize: b.forte ? Math.min(170, 820 / (b.t.length * 0.41)) : 64, textShadow: b.forte ? `0 0 46px ${cor}` : "0 6px 18px rgba(0,0,0,.7)" }}>{b.t}</div>; };
 
 /** golpes de câmera: início de cada cena e viradas internas */
-export const golpes = (p: PlanoC) => p.cenas.flatMap((c) => [[c.inicio, 0.6], ...(c.tipo === "gancho" ? [[c.inicio + 22, 1]] : []), ...(c.tipo === "quantos" ? [[c.inicio + 3 + c.n! * 3, 0.8]] : []), ...(c.tipo === "subida" ? [[c.inicio + 67, 1.3]] : []), ...(c.tipo === "olhos" ? [[c.inicio + (c.vira ?? 60), 1.5]] : []), ...(c.tipo === "evolucao" ? [[c.inicio + (c.marcos ?? [70, 125])[0], 0.7], [c.inicio + (c.marcos ?? [70, 125])[1] + 38, 1.3]] : []), ...(c.tipo === "sombra" ? [[c.inicio + (c.vira ?? 78), 1.4]] : []), ...(c.tipo === "frio" ? [[c.inicio + (c.vira ?? 86), 0.6]] : [])]);
+export const golpes = (p: PlanoC) => p.cenas.flatMap((c) => [[c.inicio, 0.6], ...(c.tipo === "gancho" ? [[c.inicio + 22, 1]] : []), ...(c.tipo === "quantos" ? [[c.inicio + 3 + c.n! * 3, 0.8]] : []), ...(c.tipo === "subida" ? [[c.inicio + 67, 1.3]] : []), ...(c.tipo === "olhos" ? [[c.inicio + (c.vira ?? 60), 1.5]] : []), ...(c.tipo === "evolucao" ? [[c.inicio + (c.marcos ?? [70, 125])[0], 0.7], [c.inicio + (c.marcos ?? [70, 125])[1] + 38, 1.3]] : []), ...(c.tipo === "sombra" ? [[c.inicio + (c.vira ?? 78), 1.4]] : []), ...(c.tipo === "frio" ? [[c.inicio + (c.vira ?? 86), 0.6]] : []), ...(c.tipo in VIAGEM ? (c.viras ?? []).map((v) => [c.inicio + v, 0.55]) : [])]);
 export const Cinema: React.FC<{ plano: PlanoC }> = ({ plano: p }) => {
   const g = useCurrentFrame(), i = p.cenas.findIndex((c) => g < c.inicio + c.dur), c = p.cenas[i < 0 ? p.cenas.length - 1 : i], f = g - c.inicio, C = CENAS[c.tipo], fim = c.inicio + c.dur - g;
   let tr = 0, cl = 0; for (const [q, k] of golpes(p)) if (g >= q && q > 0) { tr += k * Math.exp(-(g - q) / 4.5); cl += k * Math.exp(-(g - q) / 2.2); }
@@ -145,6 +146,7 @@ export const Cinema: React.FC<{ plano: PlanoC }> = ({ plano: p }) => {
   return (<AbsoluteFill style={{ background: "#07040f", overflow: "hidden" }}>{p.som && <Audio src={S(p.som)} />}
     <AbsoluteFill style={{ transform: `translate(${Math.sin(g * 2.9) * tr * 11 + Math.sin(g / 21) * 5}px, ${Math.cos(g * 3.7) * tr * 13 + Math.cos(g / 26) * 6}px) rotate(${Math.sin(g * 2.3) * tr * 0.35}deg) scale(${z})`, filter: sai + ent > 0.05 ? `blur(${(sai * 9 + ent * 8).toFixed(1)}px)` : undefined }}>
       <Sequence from={c.inicio} durationInFrames={c.dur} key={i}><C p={p} c={c} f={f} g={g} /></Sequence></AbsoluteFill>
+    <Hud p={p} c={c} f={f} />
     {p.legendas && <LegendaV l={p.legendas} g={g} cor={p.cor.b} />}
     <Poeira g={g} n={9} prof={2.3} cor={p.cor.b} />
     <AbsoluteFill style={{ background: `radial-gradient(circle at 50% 45%, #fff, ${p.cor.b})`, opacity: Math.min(0.32, cl * 0.24), mixBlendMode: "screen" }} />
